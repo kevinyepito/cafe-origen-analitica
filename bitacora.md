@@ -31,3 +31,52 @@
 - La muestra contiene 12 registros.
 - El arreglo conserva los valores originales de la tabla, incluidos los casos que requieren validación.
 - El producto del registro ubicado en la posición `4` (quinto elemento del arreglo) es `Origen Sierra 500 g`.
+
+| Función | Pseudocódigo resumido |
+|---|---|
+| `valorVenta` | Recibir una venta, multiplicar cantidad por precio y devolver el resultado. |
+| `totalVendido` | Iniciar total en 0, recorrer las ventas y acumular sus valores. |
+| `unidadesVendidas` | Iniciar unidades en 0, recorrer las ventas y sumar sus cantidades. |
+| `ventaMayor` | Iniciar mayor en null, comparar cada venta y conservar la de mayor valor. |
+| `ticketPromedio` | Acumular el valor de ventas con cantidad mayor a 0 y contar las ventas válidas. Dividir total entre contador. |
+| `ventasPorCiudad` | Normalizar la ciudad con `trim()` y `toLowerCase()`, comparar y acumular las ventas coincidentes. |
+
+| Función | Resultado con arreglo vacío |
+|---|---|
+| `totalVendido` | 0 |
+| `unidadesVendidas` | 0 |
+| `ventaMayor` | null |
+| `ticketPromedio` | 0 |
+| `ventasPorCiudad` | 0 |
+
+# trazas
+| ID | Valor de venta | Total acumulado |
+|---|---:|---:|
+| 1 | 84.000 | 84.000 |
+| 2 | 26.000 | 110.000 |
+| 3 | 95.000 | 205.000 |
+| 4 | 42.000 | 247.000 |
+| 5 | 135.000 | 382.000 |
+| 6 | 52.000 | 434.000 |
+| 7 | 120.000 | 554.000 |
+| 8 | 0 | 554.000 |
+| 9 | 90.000 | 644.000 |
+| 10 | 168.000 | 812.000 |
+| 11 | 95.000 | 907.000 |
+| 12 | 78.000 | **985.000** |
+
+
+| ID | Valor de venta | Mayor encontrado |
+|---|---:|---:|
+| 1 | 84.000 | 84.000 |
+| 2 | 26.000 | 84.000 |
+| 3 | 95.000 | 95.000 |
+| 4 | 42.000 | 95.000 |
+| 5 | 135.000 | 135.000 |
+| 6 | 52.000 | 135.000 |
+| 7 | 120.000 | 135.000 |
+| 8 | 0 | 135.000 |
+| 9 | 90.000 | 135.000 |
+| 10 | 168.000 | **168.000** |
+| 11 | 95.000 | 168.000 |
+| 12 | 78.000 | 168.000 |

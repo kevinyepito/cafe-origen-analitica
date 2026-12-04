@@ -40,7 +40,7 @@ const ventas = [
     fecha: "2026-09-03",
     cliente: "C04",
     producto: "Origen Sierra 500 g",
-    ciudad: "medellín",
+    ciudad: "medellín ",
     cantidad: 3,
     precio: 45000
   },
