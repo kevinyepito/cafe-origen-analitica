@@ -153,6 +153,11 @@ function topProductosPorValor(ventas, k) {
     .slice(0, k);
 }
 
+// Obtener las ventas correspondientes a una fecha
+function ventasDelDia(ventas, fecha) {
+  return ventas.filter(venta => venta.fecha === fecha);
+}
+
 // ===============================
 // EXPORTAR FUNCIONES
 // ===============================
@@ -171,5 +176,7 @@ module.exports = {
 
   totalPorCiudad,
   unidadesPorProducto,
-  topProductosPorValor
+  topProductosPorValor,
+
+  ventasDelDia
 };
