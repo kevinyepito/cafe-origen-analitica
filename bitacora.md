@@ -317,3 +317,19 @@ Por esta razón, priorizo la versión de una pasada para el motor de Café Orige
 | `totalCiudadCadena` | O(n) | Crea tres arreglos intermedios. |
 | `totalCiudadUnaPasada` | O(1) | Solo utiliza variables auxiliares. |
 
+
+## Parte 8: Revisión del informe de rendimiento
+
+### Revisión por un compañero
+
+**Observación recibida:**
+
+[Escribir aquí la observación real del compañero].
+
+**Mi respuesta:**
+
+[Explicar si estoy de acuerdo y qué ajuste realicé o por qué mantuve mi decisión].
+
+**Cambio realizado:**
+
+[Describir el cambio realizado en RENDIMIENTO.md, si fue necesario].
