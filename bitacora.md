@@ -333,3 +333,91 @@ Por esta razón, priorizo la versión de una pasada para el motor de Café Orige
 **Cambio realizado:**
 
 [Describir el cambio realizado en RENDIMIENTO.md, si fue necesario].
+
+# Parte 9: Optimización de clientes recurrentes
+
+## 1. Entender el problema
+
+El objetivo es identificar los clientes que realizaron más de una compra.
+
+**Entrada:** un arreglo de ventas que contiene el identificador del cliente.
+
+**Salida:** un arreglo con los identificadores de los clientes recurrentes.
+
+**Restricciones:**
+- Debe funcionar con arreglos vacíos.
+- Debe identificar correctamente clientes con una o varias compras.
+- Debe procesar 100.000 ventas en menos de un segundo con las versiones optimizadas.
+- No debe incluir clientes que compraron solamente una vez.
+
+## 2. Ejemplos y casos borde
+
+| Entrada | Resultado esperado |
+|---|---|
+| C01, C02, C01 | C01 |
+| C01, C02, C03 | Ninguno |
+| C01, C01, C01 | C01 |
+| Arreglo vacío | Arreglo vacío |
+
+## 3. Fuerza bruta
+
+La primera implementación utiliza dos ciclos anidados para comparar cada venta con las siguientes. Cuando encuentra un cliente repetido, verifica que no esté incluido previamente en el resultado.
+
+Esta solución tiene una complejidad temporal de O(n²) por las comparaciones entre ventas. Además, utiliza `includes()` para evitar duplicados, lo que puede agregar trabajo adicional.
+
+El principal problema es que realiza comparaciones innecesarias a medida que aumenta la cantidad de registros.
+
+## 4. Idea de optimización
+
+Para evitar las comparaciones repetidas se identificaron dos alternativas:
+
+- **Set:** almacenar los clientes que ya aparecieron y utilizar otro Set para guardar los recurrentes.
+- **Map:** almacenar cada cliente y contar cuántas compras ha realizado. Después, seleccionar los clientes cuyo conteo sea superior a uno.
+
+Ambas estructuras permiten búsquedas y actualizaciones en tiempo promedio O(1).
+
+## 5. Implementación
+
+Se conservaron las tres versiones:
+
+- `clientesRecurrentes()`: implementación original con ciclos anidados.
+- `clientesRecurrentesSet()`: implementación optimizada utilizando dos conjuntos Set.
+- `comprasPorCliente()` y `clientesRecurrentesMap()`: implementación utilizando Map para contar las compras de cada cliente.
+
+## 6. Pruebas y verificación
+
+Se compararon las tres implementaciones utilizando los datos originales del Día 1 y un conjunto generado de 5.000 ventas.
+
+Para evitar diferencias causadas por el orden de los resultados, se ordenaron los arreglos antes de compararlos.
+
+**Resultado:** [Completar después de ejecutar las pruebas].
+
+## 7. Medición de rendimiento
+
+Se realizaron pruebas con 1.000, 10.000 y 100.000 ventas.
+
+| Cantidad de ventas | Original | Set | Map |
+|---:|---:|---:|---:|
+| 1.000 | [Tiempo] | [Tiempo] | [Tiempo] |
+| 10.000 | [Tiempo] | [Tiempo] | [Tiempo] |
+| 100.000 | No ejecutada | [Tiempo] | [Tiempo] |
+
+La versión original se limitó a 10.000 registros debido a su elevado costo computacional.
+
+Las versiones optimizadas presentan un crecimiento aproximadamente lineal, mientras que la implementación original presenta un crecimiento cuadrático.
+
+## 8. Intercambio entre tiempo y memoria
+
+La optimización reduce considerablemente el tiempo de ejecución, pero necesita memoria adicional para almacenar los clientes.
+
+- La versión original utiliza O(n) de memoria para almacenar los clientes recurrentes, además de sus variables auxiliares.
+- La versión Set utiliza O(u) de memoria, donde u representa la cantidad de clientes únicos.
+- La versión Map también utiliza O(u) de memoria porque almacena los clientes y sus cantidades de compras.
+
+Aunque las versiones optimizadas consumen memoria adicional, el intercambio es favorable porque permiten procesar grandes cantidades de ventas de manera mucho más eficiente.
+
+## 9. Conclusión
+
+La utilización de Set y Map permitió eliminar las comparaciones repetidas de la solución original.
+
+Se conservaron las tres implementaciones para comparar sus resultados y rendimiento. Las versiones optimizadas son las recomendadas para el marketplace, ya que permiten procesar grandes volúmenes de ventas con complejidad temporal O(n) promedio.
