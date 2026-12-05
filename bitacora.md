@@ -628,3 +628,58 @@ La función `parMasCercano()` necesita ordenar el catálogo, lo que cuesta O(n l
 La ventana deslizante permitió eliminar las sumas repetidas al analizar semanas consecutivas. Por otro lado, los dos punteros permitieron encontrar combinaciones de productos cercanas a un presupuesto sin superar su valor.
 
 Ambas técnicas reducen operaciones innecesarias y hacen que el motor pueda trabajar con conjuntos de datos más grandes.
+
+# Cierre de la semana: Café Origen v1.0
+
+## Resumen de los doce MiniRetos
+
+| MiniReto | Trabajo realizado | Aporte al producto |
+|---|---|---|
+| 1. Primer tueste | Creación del repositorio, estructura inicial y modelo de datos. | Base de información de ventas. |
+| 2. Los números del día | Implementación de indicadores mediante ciclos. | Cálculos básicos y manejo de casos vacíos. |
+| 3. Del ciclo al método | Uso de métodos de arreglos, agrupaciones y rankings. | Análisis por ciudad y producto. |
+| 4. Analítica v0.1 | Integración de indicadores en un reporte por consola. | Primera versión funcional. |
+| 5. ¿Cuánto cuesta cada reporte? | Generación de datos y conteo de operaciones. | Herramientas para medir rendimiento. |
+| 6. El reporte que se volvió lento | Análisis de clientes recurrentes y complejidad. | Identificación del principal cuello de botella. |
+| 7. Tiempo, memoria y cadenas | Comparación de implementaciones y uso de memoria. | Optimización del análisis por ciudad. |
+| 8. Analítica v0.2 | Documentación de complejidades y plan de optimización. | Informe de rendimiento. |
+| 9. Clientes recurrentes en tiempo lineal | Implementación de Set y Map. | Eliminación de comparaciones repetidas. |
+| 10. Combos y frecuencias | Búsqueda de complementos y conteo de frecuencias. | Nuevos análisis comerciales. |
+| 11. La mejor racha y el presupuesto | Ventana deslizante y dos punteros. | Análisis semanal y combinaciones de productos. |
+| 12. Analítica v1.0 | Integración, mediciones y documentación final. | Producto completo y ejecutable. |
+
+## Estrategias de resolución aplicadas
+
+Durante el desarrollo se aplicaron diferentes estrategias según el problema:
+
+- **Indicadores básicos:** ciclos y acumuladores para recorrer las ventas y calcular resultados.
+- **Agrupaciones:** métodos de arreglos y estructuras de acumulación.
+- **Rendimiento:** conteo de operaciones y mediciones con diferentes tamaños de entrada.
+- **Clientes recurrentes:** reemplazo de comparaciones anidadas por búsquedas con Set y Map.
+- **Combos de regalo:** búsqueda de complementos mediante Map.
+- **Productos estrella:** conteo de frecuencias mediante mapas anidados.
+- **Primer cliente único:** dos recorridos y un Map de frecuencias.
+- **Mejor semana:** ventana deslizante para evitar sumas repetidas.
+- **Pares cercanos al presupuesto:** ordenamiento y técnica de dos punteros.
+
+## Evolución del producto
+
+El proyecto comenzó con una estructura sencilla y un conjunto pequeño de ventas. Se construyeron indicadores básicos y posteriormente se integraron agrupaciones y reportes.
+
+Las mediciones permitieron identificar que la búsqueda de clientes recurrentes era un punto crítico debido a sus comparaciones repetidas. A partir de ese diagnóstico se implementaron estructuras de datos más adecuadas.
+
+Finalmente se integraron nuevas funcionalidades comerciales y técnicas de optimización para entregar un motor capaz de procesar conjuntos de datos generados de mayor tamaño.
+
+## Resultado final
+
+Se construyó Café Origen Analítica v1.0, un motor desarrollado en JavaScript y Node.js que integra análisis de ventas, clientes, productos, ciudades, semanas y presupuestos.
+
+El proyecto cuenta con:
+- Repositorio organizado.
+- Funciones analíticas y optimizadas.
+- Generador de datos.
+- Reporte ejecutable desde un único comando.
+- Pruebas y mediciones de rendimiento.
+- Documentación técnica y de producto.
+
+**Conclusión:** el desarrollo permitió comprender que resolver un problema no consiste únicamente en obtener el resultado correcto, sino también en elegir una estrategia eficiente, medir su comportamiento y justificar las decisiones de implementación.

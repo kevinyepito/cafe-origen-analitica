@@ -1,4 +1,6 @@
-const ventas = require("./datos");
+const ventasOriginales = require("./datos");
+const generarVentas = require("./generador");
+const catalogo = require("./catalogo");
 
 const {
     totalVendido,
@@ -8,155 +10,183 @@ const {
     totalPorCiudad,
     unidadesPorProducto,
     topProductosPorValor,
-    ventasDelDia
+    ventasDelDia,
+    valorVenta,
+    clientesRecurrentesSet,
+    productoEstrellaPorCiudad,
+    comboRegalo,
+    primerClienteUnico,
+    mejorSemana
 } = require("./analitica");
 
-// Formatear valores monetarios en pesos colombianos
-function formatoPesos(valor) {
-    return `$ ${valor.toLocaleString("es-CO")}`;
-}
+const cantidad = Number(process.argv[2]);
 
-// Separador visual
-function separador() {
-    console.log("==================================================");
-}
+// Si recibimos una cantidad válida, generamos ventas.
+// Si no recibimos parámetro, usamos los datos originales.
+let ventas;
 
-// Mostrar encabezado
-console.log("\n");
-separador();
-console.log("           CAFÉ ORIGEN - ANALÍTICA v0.1");
-separador();
-
-// ========================================
-// 1. RESUMEN GENERAL
-// ========================================
-
-console.log("\n1. RESUMEN GENERAL\n");
-
-const total = totalVendido(ventas);
-const unidades = unidadesVendidas(ventas);
-const mayor = ventaMayor(ventas);
-const ticket = ticketPromedio(ventas);
-
-console.log(`Cantidad de registros : ${ventas.length}`);
-console.log(`Unidades vendidas     : ${unidades}`);
-console.log(`Total vendido         : ${formatoPesos(total)}`);
-console.log(`Ticket promedio       : ${formatoPesos(ticket)}`);
-
-console.log("\nVenta más grande:");
-
-if (mayor !== null) {
-    console.log(`  Cliente  : ${mayor.cliente}`);
-    console.log(`  Producto : ${mayor.producto}`);
-    console.log(`  Cantidad : ${mayor.cantidad}`);
-    console.log(`  Valor    : ${formatoPesos(
-        mayor.cantidad * mayor.precio
-    )}`);
+if (process.argv[2] === undefined) {
+    ventas = ventasOriginales;
+} else if (Number.isInteger(cantidad) && cantidad >= 0) {
+    ventas = generarVentas(cantidad);
 } else {
-    console.log("  No existen ventas registradas.");
+    console.error("Uso: node src/reporte.js [cantidad_de_ventas]");
+    process.exit(1);
 }
 
-// ========================================
-// 2. VENTAS POR CIUDAD
-// ========================================
+// Formato de moneda colombiana.
+function moneda(valor) {
+    return valor.toLocaleString("es-CO", {
+        style: "currency",
+        currency: "COP",
+        maximumFractionDigits: 0
+    });
+}
 
-console.log("\n");
-separador();
-console.log("             2. VENTAS POR CIUDAD");
-separador();
+// Encabezado.
+console.log("\n==========================================");
+console.log("       CAFÉ ORIGEN - REPORTE ANALÍTICO");
+console.log("==========================================");
+console.log(`Cantidad de ventas: ${ventas.length}`);
+
+// 1. Resumen general.
+console.log("\n1. RESUMEN GENERAL");
+
+console.log("Ingresos totales:", moneda(totalVendido(ventas)));
+console.log("Unidades vendidas:", unidadesVendidas(ventas));
+console.log("Ticket promedio:", moneda(ticketPromedio(ventas)));
+
+const mayorVenta = ventaMayor(ventas);
+
+console.log(
+    "Venta de mayor valor:",
+    mayorVenta ? moneda(valorVenta(mayorVenta)) : "Sin ventas"
+);
+
+// 2. Ventas por ciudad.
+console.log("\n2. VENTAS POR CIUDAD");
 
 const ciudades = totalPorCiudad(ventas);
 
-const tablaCiudades = Object.entries(ciudades).map(
-    ([ciudad, total]) => ({
-        Ciudad: ciudad,
-        "Total vendido": formatoPesos(total)
-    })
-);
+for (const [ciudad, total] of Object.entries(ciudades)) {
+    console.log(`${ciudad}: ${moneda(total)}`);
+}
 
-console.table(tablaCiudades);
-
-// ========================================
-// 3. UNIDADES POR PRODUCTO
-// ========================================
-
-console.log("\n");
-separador();
-console.log("           3. UNIDADES POR PRODUCTO");
-separador();
+// 3. Unidades por producto.
+console.log("\n3. UNIDADES VENDIDAS POR PRODUCTO");
 
 const productos = unidadesPorProducto(ventas);
 
-const tablaProductos = Object.entries(productos).map(
-    ([producto, unidades]) => ({
-        Producto: producto,
-        Unidades: unidades
-    })
-);
+for (const [producto, unidades] of Object.entries(productos)) {
+    console.log(`${producto}: ${unidades} unidades`);
+}
 
-console.table(tablaProductos);
-
-// ========================================
-// 4. TOP 3 PRODUCTOS POR VALOR
-// ========================================
-
-console.log("\n");
-separador();
-console.log("       4. TOP 3 PRODUCTOS POR VALOR");
-separador();
+// 4. Top 3 de productos por ingresos.
+console.log("\n4. TOP 3 PRODUCTOS POR INGRESOS");
 
 const topProductos = topProductosPorValor(ventas, 3);
 
-const tablaTop = topProductos.map((producto, indice) => ({
-    Posición: indice + 1,
-    Producto: producto.producto,
-    "Valor generado": formatoPesos(producto.valor)
-}));
+topProductos.forEach((item, indice) => {
+    console.log(
+        `${indice + 1}. ${item.producto}: ${moneda(item.valor)}`
+    );
+});
 
-console.table(tablaTop);
+// 5. Resumen de un día.
+console.log("\n5. RESUMEN DEL DÍA");
 
-// ========================================
-// 5. RESUMEN DE VENTAS POR DÍA
-// ========================================
+const fechaReporte = "2026-09-01";
+const ventasDia = ventasDelDia(ventas, fechaReporte);
 
-function mostrarResumenDia(fecha) {
-    console.log("\n");
-    separador();
-    console.log(`          RESUMEN DEL DÍA: ${fecha}`);
-    separador();
+const totalDia = ventasDia.reduce(
+    (total, venta) => total + valorVenta(venta),
+    0
+);
 
-    const ventasDia = ventasDelDia(ventas, fecha);
+console.log("Fecha:", fechaReporte);
+console.log("Cantidad de ventas:", ventasDia.length);
+console.log("Ingresos:", moneda(totalDia));
 
-    if (ventasDia.length === 0) {
-        console.log("No se encontraron ventas para esta fecha.");
-        console.log("Cantidad de ventas : 0");
-        console.log("Unidades vendidas  : 0");
-        console.log("Total vendido      : $ 0");
-        console.log("Ticket promedio    : $ 0");
-        return;
+// 6. Clientes recurrentes.
+console.log("\n6. CLIENTES RECURRENTES");
+
+const recurrentes = clientesRecurrentesSet(ventas);
+
+console.log("Cantidad de clientes recurrentes:", recurrentes.length);
+console.log(
+    recurrentes.length > 0 ? recurrentes.join(", ") : "No hay clientes recurrentes."
+);
+
+// 7. Producto estrella por ciudad.
+console.log("\n7. PRODUCTO ESTRELLA POR CIUDAD");
+
+const estrellas = productoEstrellaPorCiudad(ventas);
+
+if (estrellas.length === 0) {
+    console.log("No hay ventas para analizar.");
+} else {
+    for (const estrella of estrellas) {
+        console.log(
+            `${estrella.ciudad}: ${estrella.producto} (${estrella.frecuencia} apariciones)`
+        );
     }
-
-    console.log(`Cantidad de ventas : ${ventasDia.length}`);
-    console.log(`Unidades vendidas  : ${unidadesVendidas(ventasDia)}`);
-    console.log(`Total vendido      : ${formatoPesos(
-        totalVendido(ventasDia)
-    )}`);
-    console.log(`Ticket promedio    : ${formatoPesos(
-        ticketPromedio(ventasDia)
-    )}`);
 }
 
-// Día con ventas
-mostrarResumenDia("2026-09-01");
+// 8. Combo de regalo sugerido.
+console.log("\n8. COMBO DE REGALO SUGERIDO");
 
-// Día sin ventas
-mostrarResumenDia("2026-09-07");
+const combo = comboRegalo(catalogo, 87000);
 
-// ========================================
-// FIN DEL REPORTE
-// ========================================
+if (combo) {
+    console.log("Tarjeta regalo:", moneda(87000));
+    console.log(`${combo[0].producto}: ${moneda(combo[0].precio)}`);
+    console.log(`${combo[1].producto}: ${moneda(combo[1].precio)}`);
+    console.log(
+        "Total:",
+        moneda(combo[0].precio + combo[1].precio)
+    );
+} else {
+    console.log("No se encontró una combinación.");
+}
 
-console.log("\n");
-separador();
-console.log("          FIN DEL REPORTE - CAFÉ ORIGEN");
-separador();
+// 9. Primer cliente para cupón.
+console.log("\n9. PRIMER CLIENTE PARA CUPÓN");
+
+const clienteUnico = primerClienteUnico(ventas);
+
+console.log(
+    clienteUnico
+        ? `Cliente seleccionado: ${clienteUnico}`
+        : "No se encontró un cliente con una sola compra."
+);
+
+// 10. Mejor semana.
+console.log("\n10. MEJOR SEMANA DE VENTAS");
+
+// Construimos los 30 días de septiembre.
+// Los días sin ventas tendrán un total de cero.
+const ventasDiarias = Array(30).fill(0);
+
+for (const venta of ventas) {
+    const dia = Number(venta.fecha.slice(8, 10));
+
+    if (dia >= 1 && dia <= 30) {
+        ventasDiarias[dia - 1] += valorVenta(venta);
+    }
+}
+
+const semana = mejorSemana(ventasDiarias, 7);
+
+if (semana) {
+    const diaFinal = semana.diaInicio + 6;
+
+    console.log(`Inicio: 2026-09-${String(semana.diaInicio).padStart(2, "0")}`);
+    console.log(`Fin: 2026-09-${String(diaFinal).padStart(2, "0")}`);
+    console.log("Ingresos de la semana:", moneda(semana.total));
+} else {
+    console.log("No hay suficientes días para calcular una semana.");
+}
+
+console.log("\n==========================================");
+console.log("             FIN DEL REPORTE");
+console.log("==========================================");

@@ -13,14 +13,9 @@ function generarVentas(n) {
 
     const ciudades = ["Medellín", "Bogotá", "Cali", "Pereira"];
 
-    const fechas = [
-        "2026-09-01",
-        "2026-09-02",
-        "2026-09-03",
-        "2026-09-04",
-        "2026-09-05",
-        "2026-09-06"
-    ];
+    const fechas = Array.from({ length: 30 }, (_, i) => {
+        return `2026-09-${String(i + 1).padStart(2, "0")}`;
+    });
 
     const cantidadClientes = Math.max(1, Math.floor(n / 3));
 
