@@ -196,3 +196,124 @@ Esto ocurre porque el sistema compara muchas ventas entre sí y, además, realiz
 Con un historial anual grande, el reporte puede tardar varios minutos y afectar la experiencia de quienes necesitan consultar la información.
 
 Por eso, es necesario mejorar la forma en que se identifican los clientes recurrentes antes de utilizar el reporte con grandes cantidades de información.
+
+
+## Parte 7: Complejidad espacial y optimización
+
+### 1. Comparación de funciones
+
+Se implementaron dos versiones para calcular el total de ventas de una ciudad:
+
+- totalCiudadCadena: utiliza map, filter, map y reduce.
+- totalCiudadUnaPasada: utiliza un único ciclo for...of.
+
+Ambas funciones normalizan los nombres de las ciudades para evitar diferencias por espacios o mayúsculas.
+
+### 2. Verificación con 10.000 ventas
+
+Se utilizó generarVentas(10000) para crear los datos de prueba.
+
+Se ejecutaron ambas funciones con la ciudad Medellín.
+
+Los resultados fueron iguales, por lo que las dos implementaciones realizan correctamente el cálculo.
+
+### 3. Comparación de recorridos y arreglos
+
+| Característica | totalCiudadCadena | totalCiudadUnaPasada |
+|---|---:|---:|
+| Recorridos completos | 4 | 1 |
+| Arreglos intermedios | 3 | 0 |
+| Complejidad temporal | O(n) | O(n) |
+| Complejidad espacial | O(n) | O(1) |
+
+La versión encadenada crea tres arreglos nuevos:
+
+1. El resultado del primer map.
+2. El resultado del filter.
+3. El resultado del segundo map.
+
+El reduce devuelve el resultado final sin crear otro arreglo.
+
+La versión de una pasada no crea arreglos intermedios.
+
+### 4. Análisis de complejidad temporal
+
+La versión encadenada realiza cuatro recorridos completos:
+
+O(n) + O(n) + O(n) + O(n) = O(4n).
+
+En notación Big O se eliminan las constantes, por lo que:
+
+O(4n) = O(n).
+
+La versión de una pasada también tiene complejidad O(n), porque recorre todos los elementos una sola vez.
+
+Aunque ambas tienen la misma complejidad temporal, la versión de una pasada realiza menos trabajo y utiliza menos memoria adicional.
+
+### 5. Clasificación espacial del motor
+
+| Función | Complejidad espacial |
+|---|---|
+| valorVenta | O(1) |
+| totalVendido | O(1) |
+| unidadesVendidas | O(1) |
+| ventaMayor | O(1) |
+| ticketPromedio | O(1) |
+| ventasPorCiudad | O(1) |
+| totalVendidoM | O(n) |
+| unidadesVendidasM | O(1) |
+| ventasPorCiudadM | O(n) |
+| totalPorCiudad | O(k) |
+| unidadesPorProducto | O(p) |
+| topProductosPorValor | O(p) |
+| ventasDelDia | O(n) |
+| totalVendidoContado | O(1) |
+| ventaMayorContada | O(1) |
+| totalPorCiudadContado | O(k) |
+| primeraVentaContada | O(1) |
+| clientesRecurrentes | O(n) |
+| totalCiudadCadena | O(n) |
+| totalCiudadUnaPasada | O(1) |
+
+Donde:
+
+- n es la cantidad de ventas.
+- k es la cantidad de ciudades diferentes.
+- p es la cantidad de productos diferentes.
+
+Las estructuras que almacenan ciudades, productos o clientes ocupan memoria adicional dependiendo de cuántos elementos diferentes existan.
+
+### 6. Decisión final
+
+Decidí conservar totalCiudadUnaPasada como la versión principal del motor.
+
+Aunque ambas funciones tienen complejidad temporal O(n), la versión de una pasada utiliza espacio adicional O(1), mientras que la versión encadenada utiliza O(n).
+
+La versión encadenada es más expresiva y fácil de leer, pero la versión de una pasada es más conveniente cuando se trabaja con grandes cantidades de información y existe una limitación de memoria.
+
+Por esta razón, priorizo la versión de una pasada para el motor de Café Origen.
+
+### Clasificar la complejidad espacial
+| Función | Complejidad espacial | Justificación |
+|---|---|---|
+| `valorVenta` | O(1) | Solo calcula un valor. |
+| `totalVendido` | O(1) | Utiliza un acumulador. |
+| `unidadesVendidas` | O(1) | Utiliza un acumulador. |
+| `ventaMayor` | O(1) | Guarda una referencia a la venta mayor. |
+| `ticketPromedio` | O(1) | Utiliza acumuladores y un contador. |
+| `ventasPorCiudad` | O(1) | Suma valores sin crear arreglos. |
+| `totalVendidoM` | O(n) | `map` crea un arreglo nuevo. |
+| `unidadesVendidasM` | O(1) | `reduce` acumula directamente. |
+| `ventasPorCiudadM` | O(n) | `filter` y `map` crean arreglos. |
+| `totalPorCiudad` | O(k) | Crea un objeto con las ciudades encontradas. |
+| `unidadesPorProducto` | O(p) | Crea un objeto con los productos. |
+| `topProductosPorValor` | O(p) | Crea arreglos auxiliares para agrupar, ordenar y seleccionar productos. |
+| `ventasDelDia` | O(n) | `filter` crea un arreglo con las ventas encontradas. |
+| `totalVendidoContado` | O(1) | Solo utiliza un acumulador y el contador recibido. |
+| `ventaMayorContada` | O(1) | Guarda una referencia y utiliza variables auxiliares. |
+| `totalPorCiudadContado` | O(k) | Utiliza un objeto para acumular las ciudades. |
+| `primeraVentaContada` | O(1) | Consulta una posición y devuelve una referencia. |
+| `clientesRecurrentes` | O(n) | Crea un arreglo para almacenar clientes recurrentes. |
+| `totalCiudadCadena` | O(n) | Crea tres arreglos intermedios. |
+| `totalCiudadUnaPasada` | O(1) | Solo utiliza variables auxiliares. |
+
