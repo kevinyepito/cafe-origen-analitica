@@ -421,3 +421,107 @@ Aunque las versiones optimizadas consumen memoria adicional, el intercambio es f
 La utilización de Set y Map permitió eliminar las comparaciones repetidas de la solución original.
 
 Se conservaron las tres implementaciones para comparar sus resultados y rendimiento. Las versiones optimizadas son las recomendadas para el marketplace, ya que permiten procesar grandes volúmenes de ventas con complejidad temporal O(n) promedio.
+
+# Parte 10: Búsqueda de complementos y conteo de frecuencias
+
+## 1. Entender el problema
+
+Se necesitan resolver tres problemas:
+
+- Encontrar dos productos diferentes cuyos precios sumen el valor de una tarjeta regalo.
+- Identificar el producto que más aparece en las ventas de cada ciudad.
+- Encontrar el primer cliente del historial que realizó exactamente una compra.
+
+Las entradas son el catálogo de productos y el arreglo de ventas. Las salidas son una combinación de dos productos, un producto estrella por ciudad y un identificador de cliente, respectivamente.
+
+## 2. Ejemplos y casos borde
+
+**Combos:**
+
+- $87.000: Origen Huila 500 g + Origen Sierra 500 g.
+- $61.000: Origen Nariño 250 g + Taza de cerámica.
+- $50.000: no existe combinación, devuelve `null`.
+- Catálogo vacío: devuelve `null`.
+
+**Productos estrella:**
+
+- Si un producto tiene más apariciones que los demás, es el ganador.
+- Si existe un empate, gana el producto que apareció primero en las ventas de esa ciudad.
+- Si no hay ventas, devuelve un arreglo vacío.
+
+**Primer cliente único:**
+
+- Con los datos originales, devuelve C04.
+- Si no existen ventas, devuelve `null`.
+- Si todos los clientes compraron más de una vez, devuelve `null`.
+
+## 3. Solución por fuerza bruta
+
+Para encontrar la combinación de regalo se implementó `comboRegaloFuerzaBruta()`.
+
+Esta función utiliza dos ciclos anidados para probar todos los pares de productos y verificar si sus precios suman el valor solicitado.
+
+Su complejidad temporal es O(m²), donde m representa la cantidad de productos del catálogo. Su complejidad espacial auxiliar es O(1), sin contar el arreglo de dos productos que devuelve.
+
+## 4. Idea de optimización
+
+Se utilizó un Map para almacenar los productos cuyos precios ya fueron revisados.
+
+Para cada producto se calcula el complemento mediante la operación:
+
+`complemento = valor - precio`
+
+Después se consulta si ese complemento ya existe en el Map. Si existe, se encontró la combinación. De lo contrario, se almacena el producto actual.
+
+Esta estrategia permite resolver la búsqueda en tiempo promedio O(m), utilizando O(m) de memoria adicional.
+
+## 5. Implementación
+
+Se implementaron las siguientes funciones:
+
+- `comboRegaloFuerzaBruta()`: prueba todos los pares posibles.
+- `comboRegalo()`: utiliza un Map para buscar complementos.
+- `productoEstrellaPorCiudad()`: utiliza un Map de ciudades y otro Map de frecuencias de productos.
+- `primerClienteUnico()`: realiza dos recorridos y utiliza un Map para contar las compras de cada cliente.
+
+## 6. Traza de la búsqueda optimizada para $87.000
+
+| Paso | Producto | Precio | Complemento | Resultado |
+|---|---|---:|---:|---|
+| 1 | Origen Nariño 250 g | 26.000 | 61.000 | No encontrado |
+| 2 | Origen Huila 500 g | 42.000 | 45.000 | No encontrado |
+| 3 | Origen Sierra 500 g | 45.000 | 42.000 | Encontrado |
+
+El complemento de $42.000 ya estaba almacenado cuando se revisó Origen Sierra 500 g. Por lo tanto, se devuelve la combinación de Origen Huila 500 g y Origen Sierra 500 g.
+
+## 7. Clasificación de complejidad
+
+| Función | Complejidad temporal promedio | Complejidad espacial |
+|---|---|---|
+| comboRegaloFuerzaBruta | O(m²) | O(1) auxiliar |
+| comboRegalo | O(m) | O(m) |
+| productoEstrellaPorCiudad | O(n) | O(n) |
+| primerClienteUnico | O(n) | O(u) |
+
+Donde:
+- m representa la cantidad de productos del catálogo.
+- n representa la cantidad de ventas.
+- u representa la cantidad de clientes únicos.
+
+Las operaciones de búsqueda, inserción y consulta de Map tienen costo promedio O(1).
+
+## 8. Resultados de las pruebas
+
+Se verificaron los tres valores de tarjeta regalo: $87.000, $61.000 y $50.000.
+
+También se comprobó el producto estrella de cada ciudad y el primer cliente que realizó una sola compra.
+
+Con los datos originales del Día 1, el primer cliente único es C04.
+
+## 9. Conclusión
+
+El uso de Map permitió reemplazar la búsqueda por fuerza bruta de complementos por una solución lineal en tiempo promedio.
+
+También permitió contar las frecuencias de productos por ciudad y las compras de cada cliente de manera eficiente.
+
+Las tres funciones de análisis trabajan en tiempo lineal promedio respecto a la cantidad de registros que procesan, evitando comparaciones innecesarias.

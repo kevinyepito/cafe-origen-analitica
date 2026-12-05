@@ -323,6 +323,103 @@ function totalCiudadUnaPasada(ventas, ciudad) {
 
   return total;
 }
+
+function comboRegaloFuerzaBruta(catalogo, valor) {
+  for (let i = 0; i < catalogo.length; i++) {
+    for (let j = i + 1; j < catalogo.length; j++) {
+      const suma = catalogo[i].precio + catalogo[j].precio;
+
+      if (suma === valor) {
+        return [catalogo[i], catalogo[j]];
+      }
+    }
+  }
+
+  return null;
+}
+
+function comboRegalo(catalogo, valor) {
+  const preciosVistos = new Map();
+
+  for (const item of catalogo) {
+    const complemento = valor - item.precio;
+
+    if (preciosVistos.has(complemento)) {
+      return [preciosVistos.get(complemento), item];
+    }
+
+    preciosVistos.set(item.precio, item);
+  }
+
+  return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+  const frecuencias = new Map();
+
+  // Primer recorrido: contar productos por ciudad.
+  for (const venta of ventas) {
+    const ciudad = venta.ciudad.trim().toLowerCase();
+    const producto = venta.producto;
+
+    if (!frecuencias.has(ciudad)) {
+      frecuencias.set(ciudad, new Map());
+    }
+
+    const productosCiudad = frecuencias.get(ciudad);
+
+    productosCiudad.set(
+      producto,
+      (productosCiudad.get(producto) || 0) + 1
+    );
+  }
+
+  // Segundo recorrido: encontrar el producto más frecuente.
+  const resultado = [];
+
+  for (const [ciudad, productos] of frecuencias) {
+    let productoEstrella = null;
+    let mayorFrecuencia = 0;
+
+    for (const [producto, cantidad] of productos) {
+      if (cantidad > mayorFrecuencia) {
+        mayorFrecuencia = cantidad;
+        productoEstrella = producto;
+      }
+    }
+
+    resultado.push({
+      ciudad,
+      producto: productoEstrella,
+      frecuencia: mayorFrecuencia
+    });
+  }
+
+  return resultado;
+}
+
+function primerClienteUnico(ventas) {
+  const frecuencias = new Map();
+
+  // Primer recorrido: contar compras por cliente.
+  for (const venta of ventas) {
+    const cliente = venta.cliente;
+
+    frecuencias.set(
+      cliente,
+      (frecuencias.get(cliente) || 0) + 1
+    );
+  }
+
+  // Segundo recorrido: encontrar el primer cliente único.
+  for (const venta of ventas) {
+    if (frecuencias.get(venta.cliente) === 1) {
+      return venta.cliente;
+    }
+  }
+
+  return null;
+}
 // ===============================
 // EXPORTAR FUNCIONES
 // ===============================
@@ -358,4 +455,8 @@ module.exports = {
   totalCiudadCadena,
   totalCiudadUnaPasada,
 
+  comboRegaloFuerzaBruta,
+  comboRegalo,
+  productoEstrellaPorCiudad,
+  primerClienteUnico
 };
