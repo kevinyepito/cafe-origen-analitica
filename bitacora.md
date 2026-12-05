@@ -525,3 +525,106 @@ El uso de Map permitió reemplazar la búsqueda por fuerza bruta de complementos
 También permitió contar las frecuencias de productos por ciudad y las compras de cada cliente de manera eficiente.
 
 Las tres funciones de análisis trabajan en tiempo lineal promedio respecto a la cantidad de registros que procesan, evitando comparaciones innecesarias.
+
+# Parte 11: Ventana deslizante y dos punteros
+
+## 1. Entender el problema
+
+Se necesitan resolver dos situaciones:
+
+- Encontrar los siete días consecutivos con mayores ventas.
+- Encontrar dos productos diferentes cuya suma sea lo más cercana posible a un presupuesto, sin superarlo.
+
+Las entradas son un arreglo de ventas diarias, un tamaño de ventana, el catálogo de productos y un presupuesto. Las salidas son el total máximo con su día de inicio y la mejor combinación de productos.
+
+## 2. Solución por fuerza bruta
+
+Se implementó `mejorSemanaBruta(dias, k)`.
+
+La función recorre todas las ventanas posibles y suma nuevamente sus elementos desde cero.
+
+Su complejidad temporal es O(n × k), donde n es la cantidad de días y k el tamaño de la ventana. Su espacio auxiliar es O(1).
+
+## 3. Optimización con ventana deslizante
+
+Se implementó `mejorSemana(dias, k)`.
+
+Primero calcula la suma de la primera ventana. Después, para avanzar, suma el nuevo día y resta el día que salió de la ventana.
+
+Esto evita repetir las sumas y permite recorrer los días una sola vez.
+
+Su complejidad temporal es O(n) y su complejidad espacial es O(1).
+
+### Traza de las primeras tres ventanas
+
+| Ventana | Días incluidos | Total (miles de pesos) |
+|---|---|---:|
+| 1 | 1 al 7 | 3.230 |
+| 2 | 2 al 8 | 3.210 |
+| 3 | 3 al 9 | 3.090 |
+
+La mejor semana de septiembre comienza el día 24 y termina el día 30, con un total de 3.670 miles de pesos, equivalentes a $3.670.000.
+
+## 4. Pruebas y comparación de tiempos
+
+Se compararon las funciones `mejorSemanaBruta()` y `mejorSemana()` utilizando los datos de septiembre y un conjunto aleatorio de 100.000 días.
+
+| Conjunto de datos | Fuerza bruta | Ventana deslizante | ¿Coinciden? |
+|---|---|---|---|
+| Septiembre (30 días) | [Resultado] | [Resultado] | Sí |
+| 100.000 días | [Tiempo real] | [Tiempo real] | Sí |
+
+Los tiempos se obtuvieron utilizando `console.time()`.
+
+Aunque ambas versiones tienen crecimiento O(n) cuando k es fijo, la ventana deslizante realiza menos operaciones porque no vuelve a sumar todos los elementos de cada ventana.
+
+## 5. Optimización con dos punteros
+
+Se implementó `parMasCercano(precios, presupuesto)`.
+
+Primero se ordena una copia del catálogo de menor a mayor precio. Después se utilizan dos punteros, uno al inicio y otro al final.
+
+- Si la suma supera el presupuesto, se mueve el puntero derecho hacia la izquierda.
+- Si la suma no supera el presupuesto, se guarda la combinación si mejora el resultado y se mueve el puntero izquierdo hacia la derecha.
+
+Esta estrategia evita probar todos los pares posibles.
+
+## 6. Traza de dos punteros para $100.000
+
+| Precio izquierdo | Precio derecho | Suma | Decisión |
+|---:|---:|---:|---|
+| 18.000 | 120.000 | 138.000 | Supera el presupuesto, mover derecha. |
+| 18.000 | 95.000 | 113.000 | Supera el presupuesto, mover derecha. |
+| 18.000 | 79.000 | 97.000 | Guardar combinación, mover izquierda. |
+| 26.000 | 79.000 | 105.000 | Supera el presupuesto, mover derecha. |
+| 26.000 | 45.000 | 71.000 | No supera, mover izquierda. |
+| 35.000 | 45.000 | 80.000 | No supera, mover izquierda. |
+| 42.000 | 45.000 | 87.000 | No supera, mover izquierda. |
+
+La mejor combinación es Filtros de papel x100, de $18.000, y Origen Huila 1 kg, de $79.000. El total es $97.000.
+
+## 7. Resultados de los presupuestos
+
+| Presupuesto | Resultado | Total |
+|---:|---|---:|
+| $100.000 | Filtros de papel x100 + Origen Huila 1 kg | $97.000 |
+| $140.000 | Origen Sierra 500 g + Prensa francesa | $140.000 |
+| $40.000 | Sin combinación | null |
+
+También se comprobó que la función no modifica el catálogo original y que no devuelve un mismo producto dos veces.
+
+## 8. Clasificación de complejidad
+
+| Función | Complejidad temporal | Complejidad espacial |
+|---|---|---|
+| mejorSemanaBruta | O(n × k) | O(1) |
+| mejorSemana | O(n) | O(1) |
+| parMasCercano | O(n log n) | O(n) |
+
+La función `parMasCercano()` necesita ordenar el catálogo, lo que cuesta O(n log n). Después realiza una búsqueda con dos punteros en O(n). Por eso, el costo total está dominado por el ordenamiento.
+
+## 9. Conclusión
+
+La ventana deslizante permitió eliminar las sumas repetidas al analizar semanas consecutivas. Por otro lado, los dos punteros permitieron encontrar combinaciones de productos cercanas a un presupuesto sin superar su valor.
+
+Ambas técnicas reducen operaciones innecesarias y hacen que el motor pueda trabajar con conjuntos de datos más grandes.

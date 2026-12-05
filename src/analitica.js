@@ -420,6 +420,104 @@ function primerClienteUnico(ventas) {
 
   return null;
 }
+
+function mejorSemanaBruta(dias, k) {
+  if (!Number.isInteger(k) || k <= 0 || k > dias.length) {
+    return null;
+  }
+
+  let mejorTotal = -Infinity;
+  let mejorInicio = 0;
+
+  for (let i = 0; i <= dias.length - k; i++) {
+    let total = 0;
+
+    for (let j = i; j < i + k; j++) {
+      total += dias[j];
+    }
+
+    if (total > mejorTotal) {
+      mejorTotal = total;
+      mejorInicio = i;
+    }
+  }
+
+  return {
+    total: mejorTotal,
+    diaInicio: mejorInicio + 1
+  };
+}
+
+function mejorSemana(dias, k) {
+  if (!Number.isInteger(k) || k <= 0 || k > dias.length) {
+    return null;
+  }
+
+  // Calcular la primera ventana.
+  let totalActual = 0;
+
+  for (let i = 0; i < k; i++) {
+    totalActual += dias[i];
+  }
+
+  let mejorTotal = totalActual;
+  let mejorInicio = 0;
+
+  // Deslizar la ventana.
+  for (let i = k; i < dias.length; i++) {
+    totalActual += dias[i];
+    totalActual -= dias[i - k];
+
+    if (totalActual > mejorTotal) {
+      mejorTotal = totalActual;
+      mejorInicio = i - k + 1;
+    }
+  }
+
+  return {
+    total: mejorTotal,
+    diaInicio: mejorInicio + 1
+  };
+}
+
+function parMasCercano(precios, presupuesto) {
+  // Ordenamos una copia para no modificar el catálogo original.
+  const ordenados = [...precios].sort(
+    (a, b) => a.precio - b.precio
+  );
+
+  let izquierda = 0;
+  let derecha = ordenados.length - 1;
+
+  let mejorPar = null;
+  let mejorTotal = -Infinity;
+
+  while (izquierda < derecha) {
+    const productoIzquierdo = ordenados[izquierda];
+    const productoDerecho = ordenados[derecha];
+
+    const suma = productoIzquierdo.precio + productoDerecho.precio;
+
+    if (suma <= presupuesto) {
+      if (suma > mejorTotal) {
+        mejorTotal = suma;
+
+        mejorPar = {
+          productos: [productoIzquierdo, productoDerecho],
+          total: suma
+        };
+      }
+
+      // Intentamos conseguir una suma mayor.
+      izquierda++;
+    } else {
+      // La suma supera el presupuesto.
+      derecha--;
+    }
+  }
+
+  return mejorPar;
+}
 // ===============================
 // EXPORTAR FUNCIONES
 // ===============================
@@ -458,5 +556,9 @@ module.exports = {
   comboRegaloFuerzaBruta,
   comboRegalo,
   productoEstrellaPorCiudad,
-  primerClienteUnico
+  primerClienteUnico,
+
+  mejorSemanaBruta,
+  mejorSemana,
+  parMasCercano
 };
