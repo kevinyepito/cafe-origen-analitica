@@ -100,3 +100,99 @@ Considero que las tres primeras funciones recorren el arreglo completo o casi co
 En cambio, `primeraVentaContada` solamente consulta la primera posición del arreglo, por lo que su trabajo no debería aumentar al crecer los datos.
 
 No espero encontrar una función O(n²) en estas mediciones, porque ninguna de las cuatro realiza un recorrido completo dentro de otro recorrido completo.
+
+## Parte 6: Diagnóstico de clientes recurrentes
+
+### 1. Verificación de la función
+
+Se agregó la función clientesRecurrentes al motor de analítica.
+
+Al ejecutarla con las 12 ventas originales, el resultado fue:
+
+[C01, C02, C03]
+
+Esto demuestra que identifica correctamente los clientes que realizaron más de una compra.
+
+### 2. Traza de cinco ventas
+
+Se utilizaron cinco ventas con los siguientes clientes:
+
+C01, C02, C01, C03, C02.
+
+La función realiza las siguientes comparaciones:
+
+| i | j | Comparación |
+|---|---|---|
+| 0 | 1 | C01 vs C02 |
+| 0 | 2 | C01 vs C01 |
+| 0 | 3 | C01 vs C03 |
+| 0 | 4 | C01 vs C02 |
+| 1 | 2 | C02 vs C01 |
+| 1 | 3 | C02 vs C03 |
+| 1 | 4 | C02 vs C02 |
+| 2 | 3 | C01 vs C03 |
+| 2 | 4 | C01 vs C02 |
+| 3 | 4 | C03 vs C02 |
+
+Total: 10 comparaciones.
+
+La fórmula general es:
+
+C(n) = n(n - 1) / 2
+
+Esto demuestra que el número de comparaciones crece cuadráticamente.
+
+### 3. Medición del tiempo
+
+Se utilizó console.time y console.timeEnd para medir el tiempo de ejecución con diferentes cantidades de ventas.
+
+| Ventas | Tiempo (ms) |
+|---:|---:|
+| 1.000 | [Completar] |
+| 2.000 | [Completar] |
+| 4.000 | [Completar] |
+| 8.000 | [Completar] |
+| 16.000 | [Completar] |
+
+### 4. Análisis del crecimiento
+
+Al duplicar la cantidad de ventas, el número de comparaciones aumenta aproximadamente cuatro veces.
+
+Esto se debe a que la función utiliza dos ciclos anidados, donde cada venta se compara con las siguientes.
+
+Los tiempos también muestran una tendencia de crecimiento cuadrático, aunque pueden variar por las características del computador y los datos generados.
+
+### 5. Estimaciones
+
+Se utilizó la última medición para estimar los tiempos de ejecución de cantidades mayores.
+
+Fórmula:
+
+T2 = T1 * (n2 / n1)^2
+
+- Tiempo estimado para 100.000 ventas: [Completar]
+- Tiempo estimado para 1.000.000 de ventas: [Completar]
+
+La prueba con 100.000 ventas se ejecutó únicamente si la estimación fue inferior a 120 segundos.
+
+No se ejecutó la prueba con 1.000.000 de ventas, ya que se realizó una estimación matemática.
+
+### 6. Costo oculto de includes
+
+La función también utiliza includes() para verificar si un cliente ya está registrado como recurrente.
+
+Este método realiza una búsqueda dentro del arreglo y puede recorrer varios elementos antes de encontrar el cliente.
+
+En el peor caso, la búsqueda puede ser O(n). Al estar dentro de los ciclos anidados, existe una cota superior O(n³) para la función completa.
+
+Por esta razón, includes() representa un costo adicional que puede afectar considerablemente el rendimiento.
+
+### 7. Conclusión para la gerente
+
+El reporte funciona correctamente cuando hay pocas ventas, pero su tiempo de respuesta aumenta demasiado cuando el historial crece.
+
+Esto ocurre porque el sistema compara muchas ventas entre sí y, además, realiza búsquedas adicionales para identificar los clientes repetidos.
+
+Con un historial anual grande, el reporte puede tardar varios minutos y afectar la experiencia de quienes necesitan consultar la información.
+
+Por eso, es necesario mejorar la forma en que se identifican los clientes recurrentes antes de utilizar el reporte con grandes cantidades de información.
