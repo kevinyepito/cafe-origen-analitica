@@ -158,6 +158,81 @@ function ventasDelDia(ventas, fecha) {
   return ventas.filter(venta => venta.fecha === fecha);
 }
 
+// Cuenta una operación por cada venta visitada.
+function totalVendidoContado(ventas, contador) {
+  let total = 0;
+
+  for (const venta of ventas) {
+    contador.operaciones++;
+    total += valorVenta(venta);
+  }
+
+  return total;
+}
+
+
+// Cuenta la visita de cada venta y cada comparación de valores.
+function ventaMayorContada(ventas, contador) {
+  contador.operaciones++; // Comprobar si el arreglo está vacío.
+
+  if (ventas.length === 0) {
+    return null;
+  }
+
+  let mayor = ventas[0];
+
+  for (let i = 1; i < ventas.length; i++) {
+    contador.operaciones++; // Visitar una venta.
+    contador.operaciones++; // Comparar los valores.
+
+    if (valorVenta(ventas[i]) > valorVenta(mayor)) {
+      mayor = ventas[i];
+    }
+  }
+
+  return mayor;
+}
+
+
+// Cuenta una visita y una comprobación de ciudad por cada venta.
+function totalPorCiudadContado(ventas, contador) {
+  const totales = {};
+
+  for (const venta of ventas) {
+    contador.operaciones++; // Visitar una venta.
+
+    const ciudad = venta.ciudad.trim();
+    const ciudadNormalizada =
+      ciudad.charAt(0).toUpperCase() +
+      ciudad.slice(1).toLowerCase();
+
+    contador.operaciones++; // Comprobar si la ciudad ya existe.
+
+    if (Object.prototype.hasOwnProperty.call(
+      totales,
+      ciudadNormalizada
+    )) {
+      totales[ciudadNormalizada] += valorVenta(venta);
+    } else {
+      totales[ciudadNormalizada] = valorVenta(venta);
+    }
+  }
+
+  return totales;
+}
+
+
+// Solo consulta la primera posición del arreglo.
+function primeraVentaContada(ventas, contador) {
+  contador.operaciones++;
+
+  if (ventas.length === 0) {
+    return null;
+  }
+
+  return ventas[0];
+}
+
 // ===============================
 // EXPORTAR FUNCIONES
 // ===============================
@@ -178,5 +253,10 @@ module.exports = {
   unidadesPorProducto,
   topProductosPorValor,
 
-  ventasDelDia
+  ventasDelDia,
+
+  totalVendidoContado,
+  ventaMayorContada,
+  totalPorCiudadContado,
+  primeraVentaContada
 };

@@ -25,6 +25,7 @@
 
 4. **Precio sin símbolo ni unidad explícita en la tabla:** los valores como `42000` y `95000` parecen representar dinero, pero la muestra no indica explícitamente la moneda ni si el precio es unitario.
    - **Decisión:** conservar los números originales y documentar provisionalmente que son precios unitarios en COP, sujeto a confirmación con la fuente de datos antes de calcular ingresos.
+   
 
 ## Observaciones de exploración
 
@@ -80,3 +81,22 @@
 | 10 | 168.000 | **168.000** |
 | 11 | 95.000 | 168.000 |
 | 12 | 78.000 | 168.000 |
+
+## Parte 5: Generador de datos y medición de operaciones
+
+### Predicciones antes de medir
+
+Antes de ejecutar las pruebas, planteo las siguientes predicciones:
+
+| Función | Complejidad esperada | Si n se multiplica por 10 |
+|---|---|---|
+| totalVendidoContado | O(n) | Las operaciones se multiplican aproximadamente por 10 |
+| ventaMayorContada | O(n) | Las operaciones se multiplican aproximadamente por 10 |
+| totalPorCiudadContado | O(n) | Las operaciones se multiplican por 10 |
+| primeraVentaContada | O(1) | Las operaciones permanecen constantes |
+
+Considero que las tres primeras funciones recorren el arreglo completo o casi completo. Por eso, su trabajo aumenta proporcionalmente con la cantidad de ventas.
+
+En cambio, `primeraVentaContada` solamente consulta la primera posición del arreglo, por lo que su trabajo no debería aumentar al crecer los datos.
+
+No espero encontrar una función O(n²) en estas mediciones, porque ninguna de las cuatro realiza un recorrido completo dentro de otro recorrido completo.
